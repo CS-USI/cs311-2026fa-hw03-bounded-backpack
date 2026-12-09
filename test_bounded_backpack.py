@@ -1,9 +1,7 @@
-"""
-Homework 3: The Bounded Backpack -- verification suite.
-
-Run: python test_bounded_backpack.py
-Prints the Success Token only if every check below passes.
-"""
+# Homework 3: The Bounded Backpack - verification suite.
+#
+# Run: python test_bounded_backpack.py
+# Prints the Success Token only if every check below passes.
 
 import base64
 import hashlib
@@ -17,22 +15,22 @@ from bounded_backpack import BackpackTimeoutError, BoundedBackpack
 ASSIGNMENT_ID = "HW03"
 
 
-def get_student_id() -> str:
-    """Prompt for the student's USI username; baked into the Success Token
-    so a copied/shared token decodes to someone else's name, not yours."""
+def get_student_id():
+    # Prompt for the student's USI username; baked into the Success Token
+    # so a copied/shared token decodes to someone else's name, not yours.
     student_id = input("Enter your USI username (e.g. cwill): ").strip()
     while not student_id:
         student_id = input("Username cannot be blank. Enter your USI username: ").strip()
     return student_id
 
 
-def generate_token(assignment_id: str, student_id: str) -> str:
+def generate_token(assignment_id, student_id):
     digest = hashlib.sha256(f"CS311-{assignment_id}-{student_id}-VERIFIED".encode()).hexdigest()[:16]
     raw = f"CS311|{assignment_id}|{student_id}|PASS|{digest}"
     return base64.b64encode(raw.encode()).decode()
 
 
-def print_success_banner(assignment_id: str) -> None:
+def print_success_banner(assignment_id):
     student_id = get_student_id()
     token = generate_token(assignment_id, student_id)
     print("\n" + "=" * 60)
@@ -43,14 +41,14 @@ def print_success_banner(assignment_id: str) -> None:
     print("=" * 60 + "\n")
 
 
-def check(label: str, condition: bool, failures: list) -> None:
+def check(label, condition, failures):
     status = "PASS" if condition else "FAIL"
     print(f"  [{status}] {label}")
     if not condition:
         failures.append(label)
 
 
-def basic_correctness(failures: list) -> None:
+def basic_correctness(failures):
     bp = BoundedBackpack(capacity=3)
     bp.push("a")
     bp.push("b")
@@ -59,7 +57,7 @@ def basic_correctness(failures: list) -> None:
     check("backpack length is 0 after draining", len(bp) == 0, failures)
 
 
-def blocking_push_test(failures: list) -> None:
+def blocking_push_test(failures):
     bp = BoundedBackpack(capacity=2)
     bp.push("x")
     bp.push("y")  # now full
@@ -83,7 +81,7 @@ def blocking_push_test(failures: list) -> None:
     check("push() didn't take unreasonably long to unblock (< 2s)", elapsed < 2.0, failures)
 
 
-def blocking_pop_test(failures: list) -> None:
+def blocking_pop_test(failures):
     bp = BoundedBackpack(capacity=2)
     result = {}
 
@@ -103,7 +101,7 @@ def blocking_pop_test(failures: list) -> None:
     check("pop() didn't take unreasonably long to unblock (< 2s)", elapsed < 2.0, failures)
 
 
-def timeout_test(failures: list) -> None:
+def timeout_test(failures):
     bp = BoundedBackpack(capacity=2)
     start = time.time()
     try:
@@ -123,21 +121,21 @@ def timeout_test(failures: list) -> None:
         check("push() raises BackpackTimeoutError", True, failures)
 
 
-def concurrency_stress_test(failures: list, num_producers: int = 20, num_consumers: int = 10, items_per_producer: int = 25) -> None:
+def concurrency_stress_test(failures, num_producers=20, num_consumers=10, items_per_producer=25):
     bp = BoundedBackpack(capacity=15)
     total_items = num_producers * items_per_producer
     consumed = []
     consumed_lock = threading.Lock()
     crash_flags = []
 
-    def producer(pid: int) -> None:
+    def producer(pid):
         try:
             for i in range(items_per_producer):
                 bp.push((pid, i), timeout=10.0)
         except Exception:
             crash_flags.append(True)
 
-    def consumer() -> None:
+    def consumer():
         try:
             while True:
                 with consumed_lock:
@@ -169,8 +167,8 @@ def concurrency_stress_test(failures: list, num_producers: int = 20, num_consume
     check("backpack never exceeded its capacity (no observed overflow in the final state)", len(bp) <= bp.capacity, failures)
 
 
-def main() -> int:
-    failures: list = []
+def main():
+    failures = []
 
     print("Running basic correctness checks...\n")
     basic_correctness(failures)
