@@ -1,6 +1,6 @@
 # Homework 3: The Bounded Backpack
 
-Public template: https://github.com/cwillpinto/cs311-hw03-bounded-backpack
+Public template: https://github.com/CS-USI/cs311-2026fa-hw03-bounded-backpack
 
 Full assignment: `HW3_The_Bounded_Backpack.md`.
 
